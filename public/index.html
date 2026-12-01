@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web 自动化测试平台</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: #f4f6fa;
+            color: #263445;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 顶部标题 */
+        .header {
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* 通用区域 */
+        .section {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .section h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        /* 输入框 */
+        input {
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid #dbe1ea;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            min-width: 220px;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+        }
+
+        /* 按钮 */
+        button {
+            height: 36px;
+            padding: 0 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 6px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .edit-btn {
+            background: #0d9488;
+        }
+
+        .edit-btn:hover {
+            background: #0f766e;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .run-btn {
+            background: #2563eb;
+        }
+
+        /* 列表 */
+        .list {
+            margin-top: 18px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border: 1px solid #e5eaf1;
+            border-radius: 7px;
+            background: #ffffff;
+        }
+
+        .item-name {
+            flex: 1;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .item-actions button {
+            margin-left: 0;
+        }
+
+        /* 测试状态 */
+        .status-success {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .status-failed {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .status-normal {
+            color: #64748b;
+        }
+
+        /* 报告统计 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            padding: 22px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e5eaf1;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .stat-card:nth-child(2) .stat-value {
+            color: #16a34a;
+        }
+
+        .stat-card:nth-child(3) .stat-value {
+            color: #dc2626;
+        }
+
+        .stat-card:nth-child(4) .stat-value {
+            color: #2563eb;
+        }
+
+        /* 执行历史 */
+        .result-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 2fr;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border: 1px solid #e5eaf1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 14px;
+            padding: 12px 0;
+        }
+
+        /* 小屏幕适配 */
+        @media (max-width: 768px) {
+            body {
+                padding: 14px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .list-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .result-item {
+                grid-template-columns: 1fr;
+            }
+
+            input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- 页面标题 -->
+        <header class="header">
+            <h1>Web 自动化测试平台</h1>
+            <p>基于 Node.js、Express 和 Playwright 的 Web 自动化测试管理平台</p>
+        </header>
+
+        <!-- 测试项目管理 -->
+        <section class="section">
+            <h2>测试项目管理</h2>
+
+            <div>
+                <input
+                    type="text"
+                    id="projectName"
+                    placeholder="请输入项目名称"
+                >
+                <button id="addProjectBtn">新增项目</button>
+            </div>
+
+            <div id="projectList" class="list"></div>
+        </section>
+
+        <!-- 测试用例管理 -->
+        <section class="section">
+            <h2>测试用例管理</h2>
+
+            <div>
+                <button id="addCaseBtn">新增测试用例</button>
+            </div>
+
+            <div id="caseList" class="list"></div>
+        </section>
+
+        <!-- 测试报告 -->
+        <section class="section">
+            <h2>测试报告统计</h2>
+
+            <div id="reportStats" class="stats">
+                <div class="stat-card">
+                    <div class="stat-title">测试总数</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">通过数量</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">失败数量</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">通过率</div>
+                    <div class="stat-value">0%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 测试执行历史 -->
+        <section class="section">
+            <h2>测试执行历史</h2>
+            <div id="resultList" class="list"></div>
+        </section>
+
+    </div>
+
+    <script>
+        // ==============================
+        // 一、测试项目管理
+        // ==============================
+
+        // 加载项目列表
+        async function loadProjects() {
+            const response = await fetch("/api/projects");
+            const data = await response.json();
+
+            const projectList = document.getElementById("projectList");
+
+            projectList.innerHTML = "";
+
+            if (!data.projects || data.projects.length === 0) {
+                projectList.innerHTML =
+                    '<div class="empty">暂无测试项目</div>';
+                return;
+            }
+
+            data.projects.forEach(project => {
+                const div = document.createElement("div");
+                div.className = "list-item";
+
+                const name = document.createElement("span");
+                name.className = "item-name";
+                name.textContent = project.name;
+
+                const actions = document.createElement("div");
+                actions.className = "item-actions";
+
+                // 修改项目
+                const editBtn = document.createElement("button");
+                editBtn.textContent = "修改";
+                editBtn.className = "edit-btn";
+
+                editBtn.addEventListener("click", async () => {
+                    const newName = prompt(
+                        "请输入新的项目名称",
+                        project.name
+                    );
+
+                    if (!newName || !newName.trim()) {
+                        alert("项目名称不能为空");
+                        return;
+                    }
+
+                    const response = await fetch(
+                        `/api/projects/${project.id}`,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                name: newName.trim()
+                            })
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    alert(data.message);
+                    await loadProjects();
+                });
+
+                // 删除项目
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "删除";
+                deleteBtn.className = "delete-btn";
+
+                deleteBtn.addEventListener("click", async () => {
+                    const confirmed = confirm(
+                        "确定要删除这个项目吗？"
+                    );
+
+                    if (!confirmed) {
+                        return;
+                    }
+
+                    const response = await fetch(
+                        `/api/projects/${project.id}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    alert(data.message);
+                    await loadProjects();
+                });
+
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+
+                div.appendChild(name);
+                div.appendChild(actions);
+
+                projectList.appendChild(div);
+            });
+        }
+
+        // 新增项目
+        const projectName = document.getElementById("projectName");
+        const addProjectBtn = document.getElementById("addProjectBtn");
+
+        addProjectBtn.addEventListener("click", async () => {
+            const name = projectName.value.trim();
+
+            if (!name) {
+                alert("请输入项目名称");
+                return;
+            }
+
+            const response = await fetch("/api/projects", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name
+                })
+            });
+
+            const data = await response.json();
+
+            alert(data.message);
+
+            projectName.value = "";
+
+            await loadProjects();
+        });
+
+
+        // ==============================
+        // 二、测试用例管理
+        // ==============================
+
+        // 加载测试用例
+        async function loadCases() {
+            const response = await fetch("/api/cases");
+            const data = await response.json();
+
+            const caseList = document.getElementById("caseList");
+
+            caseList.innerHTML = "";
+
+            if (!data.cases || data.cases.length === 0) {
+                caseList.innerHTML =
+                    '<div class="empty">暂无测试用例</div>';
+                return;
+            }
+
+            data.cases.forEach(testCase => {
+                const div = document.createElement("div");
+                div.className = "list-item";
+
+                const name = document.createElement("span");
+                name.className = "item-name";
+                name.textContent = testCase.name;
+
+                const status = document.createElement("span");
+                status.textContent = "状态：" + testCase.status;
+                status.className = "status-normal";
+
+                if (testCase.status === "通过") {
+                    status.className = "status-success";
+                } else if (testCase.status === "失败") {
+                    status.className = "status-failed";
+                }
+
+                const actions = document.createElement("div");
+                actions.className = "item-actions";
+
+                // 修改按钮
+                const editBtn = document.createElement("button");
+                editBtn.textContent = "修改";
+                editBtn.className = "edit-btn";
+
+                editBtn.addEventListener("click", async () => {
+                    const newName = prompt(
+                        "请输入新的测试用例名称",
+                        testCase.name
+                    );
+
+                    if (!newName || !newName.trim()) {
+                        alert("测试用例名称不能为空");
+                        return;
+                    }
+
+                    const response = await fetch(
+                        `/api/cases/${testCase.id}`,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                name: newName.trim()
+                            })
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    alert(data.message);
+
+                    await loadCases();
+                });
+
+                // 删除按钮
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "删除";
+                deleteBtn.className = "delete-btn";
+
+                deleteBtn.addEventListener("click", async () => {
+                    const confirmed = confirm(
+                        "确定要删除这个测试用例吗？"
+                    );
+
+                    if (!confirmed) {
+                        return;
+                    }
+
+                    const response = await fetch(
+                        `/api/cases/${testCase.id}`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    alert(data.message);
+
+                    await loadCases();
+                });
+
+                // 运行测试按钮
+                const runBtn = document.createElement("button");
+                runBtn.textContent = "运行测试";
+                runBtn.className = "run-btn";
+
+                runBtn.addEventListener("click", async () => {
+                    runBtn.disabled = true;
+                    runBtn.textContent = "执行中...";
+
+                    try {
+                        const response = await fetch(
+                            `/api/cases/${testCase.id}/run`,
+                            {
+                                method: "POST"
+                            }
+                        );
+
+                        const result = await response.json();
+
+                        alert(result.message);
+
+                        await loadCases();
+                        await loadResults();
+                        await loadReportStats();
+
+                    } catch (error) {
+                        alert("测试执行请求失败：" + error.message);
+                    } finally {
+                        runBtn.disabled = false;
+                        runBtn.textContent = "运行测试";
+                    }
+                });
+
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+                actions.appendChild(runBtn);
+
+                div.appendChild(name);
+                div.appendChild(status);
+                div.appendChild(actions);
+
+                caseList.appendChild(div);
+            });
+        }
+
+        // 新增测试用例
+        const addCaseBtn = document.getElementById("addCaseBtn");
+
+        addCaseBtn.addEventListener("click", async () => {
+            const name = prompt("请输入测试用例名称");
+
+            if (!name || !name.trim()) {
+                alert("测试用例名称不能为空");
+                return;
+            }
+
+            const projectId = Number(
+                prompt("请输入所属项目 ID")
+            );
+
+            if (!Number.isSafeInteger(projectId) || projectId <= 0) {
+                alert("项目 ID 无效");
+                return;
+            }
+
+            const url = "http://localhost:3000/login.html";
+
+            const steps = [
+                {
+                    action: "goto",
+                    url: url
+                },
+                {
+                    action: "fill",
+                    selector: "#username",
+                    value: "admin"
+                },
+                {
+                    action: "fill",
+                    selector: "#password",
+                    value: "123456"
+                },
+                {
+                    action: "click",
+                    selector: "#login"
+                },
+                {
+                    action: "assertText",
+                    selector: "#message",
+                    value: "登录成功"
+                }
+            ];
+
+            const response = await fetch("/api/cases", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: Date.now(),
+                    projectId: projectId,
+                    name: name.trim(),
+                    url: url,
+                    steps: steps,
+                    expected: "登录成功",
+                    status: "未运行"
+                })
+            });
+
+            const data = await response.json();
+
+            alert(data.message);
+
+            await loadCases();
+        });
+
+
+        // ==============================
+        // 三、测试报告统计
+        // ==============================
+
+        async function loadReportStats() {
+            const response = await fetch("/api/results");
+            const data = await response.json();
+
+            const total = data.results.length;
+
+            const passed = data.results.filter(
+                item => item.status === "通过"
+            ).length;
+
+            const failed = data.results.filter(
+                item => item.status === "失败"
+            ).length;
+
+            const passRate = total === 0
+                ? 0
+                : (passed / total * 100).toFixed(1);
+
+            const reportStats = document.getElementById("reportStats");
+
+            reportStats.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-title">测试总数</div>
+                    <div class="stat-value">${total}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">通过数量</div>
+                    <div class="stat-value">${passed}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">失败数量</div>
+                    <div class="stat-value">${failed}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">通过率</div>
+                    <div class="stat-value">${passRate}%</div>
+                </div>
+            `;
+        }
+
+
+        // ==============================
+        // 四、测试执行历史
+        // ==============================
+
+        async function loadResults() {
+            const response = await fetch("/api/results");
+            const data = await response.json();
+
+            const resultList = document.getElementById("resultList");
+
+            resultList.innerHTML = "";
+
+            if (!data.results || data.results.length === 0) {
+                resultList.innerHTML =
+                    '<div class="empty">暂无测试执行记录</div>';
+                return;
+            }
+
+            data.results.forEach(result => {
+                const div = document.createElement("div");
+                div.className = "result-item";
+
+                const name = document.createElement("span");
+                name.textContent = result.caseName;
+
+                const status = document.createElement("span");
+                status.textContent = result.status;
+
+                if (result.status === "通过") {
+                    status.className = "status-success";
+                } else {
+                    status.className = "status-failed";
+                }
+
+                const time = document.createElement("span");
+                time.textContent = result.executeTime;
+
+                div.appendChild(name);
+                div.appendChild(status);
+                div.appendChild(time);
+
+                resultList.appendChild(div);
+            });
+        }
+
+
+        // ==============================
+        // 五、页面初始化
+        // ==============================
+
+        async function initPage() {
+            try {
+                await loadProjects();
+                await loadCases();
+                await loadResults();
+                await loadReportStats();
+            } catch (error) {
+                console.error("页面初始化失败：", error);
+                alert("页面数据加载失败，请检查服务器是否正常启动");
+            }
+        }
+
+        initPage();
+
+    </script>
+</body>
+</html>

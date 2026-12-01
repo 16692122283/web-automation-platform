@@ -1,0 +1,17 @@
+# 环境变量与敏感配置
+.env
+.env.*
+
+# Node.js 依赖
+node_modules/
+
+# Playwright 测试报告
+playwright-report/
+test-results/
+
+# 日志文件
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db

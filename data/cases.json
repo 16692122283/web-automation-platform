@@ -1,0 +1,101 @@
+[
+    {
+        "id": 10001,
+        "projectId": 1793863450374,
+        "name": "登录成功测试",
+        "url": "http://localhost:3000/login.html",
+        "steps": [
+            {
+                "action": "goto",
+                "url": "http://localhost:3000/login.html"
+            },
+            {
+                "action": "fill",
+                "selector": "#username",
+                "value": "admin"
+            },
+            {
+                "action": "fill",
+                "selector": "#password",
+                "value": "123456"
+            },
+            {
+                "action": "click",
+                "selector": "#login"
+            },
+            {
+                "action": "assertText",
+                "selector": "#message",
+                "value": "登录成功"
+            }
+        ],
+        "expected": "登录成功",
+        "status": "通过"
+    },
+    {
+        "id": 10002,
+        "projectId": 1793863450374,
+        "name": "登录失败测试",
+        "url": "http://localhost:3000/login.html",
+        "steps": [
+            {
+                "action": "goto",
+                "url": "http://localhost:3000/login.html"
+            },
+            {
+                "action": "fill",
+                "selector": "#username",
+                "value": "admin"
+            },
+            {
+                "action": "fill",
+                "selector": "#password",
+                "value": "111111"
+            },
+            {
+                "action": "click",
+                "selector": "#login"
+            },
+            {
+                "action": "assertText",
+                "selector": "#message",
+                "value": "用户名或密码错误"
+            }
+        ],
+        "expected": "用户名或密码错误",
+        "status": "通过"
+    },
+    {
+        "id": 1796030326317,
+        "projectId": 1793863450374,
+        "name": "新增登录自动化测试",
+        "url": "http://localhost:3000/login.html",
+        "steps": [
+            {
+                "action": "goto",
+                "url": "http://localhost:3000/login.html"
+            },
+            {
+                "action": "fill",
+                "selector": "#username",
+                "value": "admin"
+            },
+            {
+                "action": "fill",
+                "selector": "#password",
+                "value": "123456"
+            },
+            {
+                "action": "click",
+                "selector": "#login"
+            },
+            {
+                "action": "assertText",
+                "selector": "#message",
+                "value": "登录成功"
+            }
+        ],
+        "expected": "登录成功",
+        "status": "通过"
+    }
+]
